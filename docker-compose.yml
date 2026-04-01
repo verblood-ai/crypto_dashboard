@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  dashboard:
+    build: .
+    container_name: crypto_dashboard
+    ports:
+      - "9999:9999"
+    volumes:
+      - /root/projects/auto_crypto_earn/data/metrics:/app/metrics:ro
+      - ./data:/app/data
+    restart: unless-stopped
+    environment:
+      - FLASK_ENV=production
+    networks:
+      - crypto_net
+
+volumes:
+  shared_data:
+
+networks:
+  crypto_net:
+    driver: bridge
