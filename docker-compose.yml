@@ -7,16 +7,14 @@ services:
     ports:
       - "9999:9999"
     volumes:
-      - /root/projects/auto_crypto_earn/data/metrics:/app/metrics:ro
+      - /root/projects/aptos_auto_earn/data:/app/metrics:ro
       - ./data:/app/data
     restart: unless-stopped
     environment:
       - FLASK_ENV=production
+      - METRICS_DB_PATH=/app/metrics/metrics.duckdb
     networks:
       - crypto_net
-
-volumes:
-  shared_data:
 
 networks:
   crypto_net:

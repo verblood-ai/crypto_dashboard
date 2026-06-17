@@ -3,392 +3,469 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crypto Earnings Dashboard</title>
+    <title>Aptos Auto Earn Dashboard</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #0a0a0a;
-            color: #e0e0e0;
-            padding: 20px;
-            line-height: 1.6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0d1117;
+            color: #e5e7eb;
+            line-height: 1.5;
+            padding: 24px;
         }
         .container {
-            max-width: 1200px;
             margin: 0 auto;
+            max-width: 1200px;
         }
         header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid #333;
+            border-bottom: 1px solid #1f2937;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
         }
         h1 {
+            color: #22c55e;
             font-size: 2rem;
-            margin-bottom: 10px;
-            color: #00ff88;
+            margin-bottom: 8px;
         }
         .subtitle {
-            color: #888;
-            font-size: 0.9rem;
+            color: #93a4b8;
+            font-size: 0.95rem;
+        }
+        .error-banner {
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 8px;
+            color: #fecaca;
+            display: none;
+            margin-bottom: 16px;
+            padding: 10px 12px;
         }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            margin-bottom: 20px;
         }
         .card {
-            background: #111;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 20px;
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 10px;
+            padding: 16px;
         }
         .card h2 {
-            font-size: 1.1rem;
-            margin-bottom: 15px;
-            color: #00ff88;
-            border-bottom: 1px solid #333;
-            padding-bottom: 10px;
+            border-bottom: 1px solid #1f2937;
+            color: #22c55e;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
         }
-        .balance-total {
-            font-size: 2.5rem;
-            font-weight: bold;
-            color: #00ff88;
-            text-align: center;
-            margin: 20px 0;
+        .value-xl {
+            color: #f9fafb;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
         }
-        .balance-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #222;
-        }
-        .balance-item:last-child { border-bottom: none; }
-        .network { color: #aaa; }
-        .amount { font-family: monospace; color: #fff; }
-        table {
-            width: 100%;
-            border-collapse: collapse;
+        .value-sm {
+            color: #9ca3af;
             font-size: 0.9rem;
         }
-        th, td {
-            text-align: left;
-            padding: 10px;
-            border-bottom: 1px solid #333;
+        .stat-row {
+            border-bottom: 1px solid #1f2937;
+            display: flex;
+            font-size: 0.92rem;
+            justify-content: space-between;
+            padding: 8px 0;
         }
-        th {
-            color: #888;
-            font-weight: normal;
+        .stat-row:last-child {
+            border-bottom: none;
         }
-        .status-dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-right: 8px;
+        .chip-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
         }
-        .status-ok { background: #00ff88; }
-        .status-err { background: #ff4444; }
-        .status-unknown { background: #888; }
-        .profit-positive { color: #00ff88; }
-        .profit-negative { color: #ff4444; }
-        .last-update {
-            text-align: center;
-            color: #666;
-            font-size: 0.8rem;
-            margin-top: 20px;
+        .chip {
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 999px;
+            color: #d1d5db;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+        }
+        .chip.active {
+            background: #166534;
+            border-color: #22c55e;
+            color: #dcfce7;
         }
         .chart-container {
+            height: 320px;
             position: relative;
-            height: 300px;
-            margin-top: 20px;
         }
-        .btn {
-            background: #00ff88;
-            color: #000;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 10px;
+        table {
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            width: 100%;
         }
-        .btn:hover { background: #00cc6a; }
-        .alert {
-            background: #ff4444;
-            color: #fff;
-            padding: 15px;
-            border-radius: 8px;
+        th, td {
+            border-bottom: 1px solid #1f2937;
+            padding: 10px 8px;
+            text-align: left;
+        }
+        th {
+            color: #9ca3af;
+            font-weight: 500;
+        }
+        .status-dot {
+            border-radius: 50%;
+            display: inline-block;
+            height: 10px;
+            margin-right: 8px;
+            width: 10px;
+        }
+        .ok { background: #22c55e; }
+        .bad { background: #ef4444; }
+        .mono {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+        .muted {
+            color: #9ca3af;
+            font-size: 0.82rem;
+        }
+        .positive { color: #22c55e; }
+        .negative { color: #ef4444; }
+        .footer-note {
+            color: #6b7280;
+            font-size: 0.82rem;
+            margin-top: 16px;
             text-align: center;
-            margin-bottom: 20px;
-            display: none;
         }
-        .alert.show { display: block; }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🚀 Crypto Earnings Dashboard</h1>
-            <div class="subtitle">Автоматический заработок через тестнеты и аирдропы</div>
+            <h1>APTOS AUTO EARN DASHBOARD</h1>
+            <div class="subtitle">Aptos-only страница. Legacy auto_crypto_earn интерфейс отключен.</div>
         </header>
 
-        <div id="goal-alert" class="alert">
-            🎉 Цель в $10 достигнута! Можно выводить средства.
+        <div id="error-banner" class="error-banner"></div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Текущий баланс</h2>
+                <div class="value-xl" id="apt-balance">0.00000000 APT</div>
+                <div class="value-sm" id="usd-balance">~ $0.00</div>
+                <div class="muted" id="balances-updated">Обновление...</div>
+            </div>
+
+            <div class="card">
+                <h2>Курс APT/USDT</h2>
+                <div class="value-xl" id="apt-rate">N/A</div>
+                <div class="value-sm" id="apt-rate-source">Источник: -</div>
+                <div class="muted" id="apt-rate-message">Данные загружаются...</div>
+            </div>
+
+            <div class="card">
+                <h2>Статистика периода</h2>
+                <div class="stat-row"><span>Изменение за сутки</span><span id="daily-change">0.00000000 APT</span></div>
+                <div class="stat-row"><span>Изменение за период</span><span id="period-change">0.00000000 APT</span></div>
+                <div class="stat-row"><span>Транзакции</span><span id="tx-count">0</span></div>
+                <div class="stat-row"><span>Activity success</span><span id="activity-rate">0%</span></div>
+            </div>
+
+            <div class="card">
+                <h2>Faucet</h2>
+                <div class="stat-row"><span>Всего claims</span><span id="faucet-total">0</span></div>
+                <div class="stat-row"><span>Успешных</span><span id="faucet-success">0</span></div>
+                <div class="stat-row"><span>Неуспешных</span><span id="faucet-failed">0</span></div>
+                <div class="stat-row"><span>Success rate</span><span id="faucet-rate">0%</span></div>
+                <div class="muted" id="faucet-status">Нет данных</div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 20px;">
+            <h2>История баланса APT</h2>
+            <div class="chip-group">
+                <button class="chip active" data-days="30">30 дней</button>
+                <button class="chip" data-days="90">90 дней</button>
+                <button class="chip" data-days="365">365 дней</button>
+            </div>
+            <div class="muted" id="days-meta">Период: 30 дней</div>
+            <div class="chart-container">
+                <canvas id="history-chart"></canvas>
+            </div>
         </div>
 
         <div class="grid">
-            <!-- Общий баланс -->
             <div class="card">
-                <h2>💰 Общий баланс</h2>
-                <div class="balance-total" id="total-balance">$0.00</div>
-                <div class="last-update" id="balance-updated">Обновляется...</div>
-            </div>
-
-            <!-- Прибыль -->
-            <div class="card">
-                <h2>📈 Прибыль</h2>
-                <div class="balance-item">
-                    <span class="network">За день:</span>
-                    <span class="amount" id="daily-change">$0.00</span>
-                </div>
-                <div class="balance-item">
-                    <span class="network">За месяц:</span>
-                    <span class="amount" id="monthly-change">$0.00</span>
-                </div>
-            </div>
-
-            <!-- Балансы по сетям -->
-            <div class="card">
-                <h2>🌐 Балансы по сетям</h2>
+                <h2>Балансы по сетям/токенам</h2>
                 <div id="balances-list"></div>
             </div>
-
-            <!-- Статус модулей -->
             <div class="card">
-                <h2>⚙️ Статус модулей</h2>
+                <h2>Статусы модулей</h2>
                 <div id="modules-status"></div>
             </div>
         </div>
 
-        <!-- График истории -->
         <div class="card">
-            <h2>📊 История баланса (365 дней)</h2>
-            <div class="chart-container">
-                <canvas id="historyChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Последние транзакции -->
-        <div class="card">
-            <h2>📜 Последние транзакции</h2>
+            <h2>Последние транзакции</h2>
             <table>
                 <thead>
                     <tr>
                         <th>Сеть</th>
-                        <th>Tx Hash</th>
-                        <th>Сумма</th>
+                        <th>Hash</th>
                         <th>Тип</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
                         <th>Время</th>
                     </tr>
                 </thead>
-                <tbody id="tx-table"></tbody>
+                <tbody id="transactions-body"></tbody>
             </table>
         </div>
 
-        <div style="text-align: center; margin-top: 20px;">
-            <button class="btn" onclick="forceUpdate()">🔄 Принудительное обновление</button>
-        </div>
-
-        <div class="last-update">
-            Данные обновляются автоматически каждые 60 секунд
-        </div>
+        <div class="footer-note">Данные приходят только из DuckDB (`METRICS_DB_PATH`) и обновляются каждые 60 секунд.</div>
     </div>
 
     <script>
-        const API_BASE = '/api';
+        const API_BASE = "/api";
+        let currentDays = 30;
+        let historyChart = null;
 
-        // Форматирование долларов
-        function formatUSD(value) {
-            return new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency: 'USD',
-                minimumFractionDigits: 2
-            }).format(value);
+        function showError(message) {
+            const banner = document.getElementById("error-banner");
+            banner.textContent = message;
+            banner.style.display = "block";
         }
 
-        // Форматирование крипто-сумм
-        function formatCrypto(amount, symbol) {
-            return amount.toFixed(6) + ' ' + symbol.toUpperCase();
+        function clearError() {
+            const banner = document.getElementById("error-banner");
+            banner.textContent = "";
+            banner.style.display = "none";
         }
 
-        // Цвет для прибыли
-        function profitColor(value) {
-            return value >= 0 ? 'profit-positive' : 'profit-negative';
+        function formatApt(value) {
+            const numeric = Number(value || 0);
+            return `${numeric.toFixed(8)} APT`;
         }
 
-        // Загрузка данных
-        async function loadData() {
-            try {
-                const [balRes, histRes, txRes, statsRes, statusRes] = await Promise.all([
-                    fetch(`${API_BASE}/balances`),
-                    fetch(`${API_BASE}/history`),
-                    fetch(`${API_BASE}/transactions`),
-                    fetch(`${API_BASE}/stats`),
-                    fetch(`${API_BASE}/status`)
-                ]);
-
-                const balances = await balRes.json();
-                const history = await histRes.json();
-                const transactions = await txRes.json();
-                const stats = await statsRes.json();
-                const status = await statusRes.json();
-
-                updateDashboard(balances, history, transactions, stats, status);
-            } catch (error) {
-                console.error('Ошибка загрузки данных:', error);
-            }
+        function formatToken(value, symbol) {
+            const numeric = Number(value || 0);
+            const token = (symbol || "APT").toUpperCase();
+            return `${numeric.toFixed(8)} ${token}`;
         }
 
-        function updateDashboard(balances, history, transactions, stats, status) {
-            // Общий баланс
-            document.getElementById('total-balance').textContent = formatUSD(balances.total_usd);
-            document.getElementById('balance-updated').textContent = 'Обновлено: ' + new Date(balances.updated_at).toLocaleString('ru-RU');
+        function formatUsd(value) {
+            const numeric = Number(value || 0);
+            return `$${numeric.toFixed(2)}`;
+        }
 
-            // Проверка цели $10
-            if (balances.total_usd >= 10) {
-                document.getElementById('goal-alert').classList.add('show');
+        function shortHash(hash) {
+            if (!hash) return "-";
+            if (hash.length <= 14) return hash;
+            return `${hash.slice(0, 10)}...${hash.slice(-4)}`;
+        }
+
+        function setDays(days) {
+            currentDays = days;
+            document.querySelectorAll(".chip").forEach((chip) => {
+                chip.classList.toggle("active", Number(chip.dataset.days) === days);
+            });
+            loadData();
+        }
+
+        async function fetchJson(url) {
+            const response = await fetch(url);
+            const body = await response.json();
+            if (!response.ok) {
+                throw new Error(body.message || `Request failed: ${url}`);
+            }
+            return body;
+        }
+
+        function renderBalances(balancesData) {
+            document.getElementById("apt-balance").textContent = formatApt(balancesData.totals.apt_balance);
+            document.getElementById("usd-balance").textContent = `~ ${formatUsd(balancesData.totals.usd_value)}`;
+            const updateLabel = balancesData.updated_at
+                ? new Date(balancesData.updated_at).toLocaleString("ru-RU")
+                : "нет данных";
+            document.getElementById("balances-updated").textContent = `Обновлено: ${updateLabel}`;
+
+            const container = document.getElementById("balances-list");
+            container.innerHTML = "";
+
+            if (!balancesData.balances.length) {
+                container.innerHTML = '<div class="muted">В DuckDB пока нет balance_history.</div>';
+                return;
             }
 
-            // Прибыль
-            document.getElementById('daily-change').textContent = formatUSD(stats.daily_change);
-            document.getElementById('daily-change').className = 'amount ' + profitColor(stats.daily_change);
-            document.getElementById('monthly-change').textContent = formatUSD(stats.monthly_change);
-            document.getElementById('monthly-change').className = 'amount ' + profitColor(stats.monthly_change);
-
-            // Балансы по сетям
-            const balancesList = document.getElementById('balances-list');
-            balancesList.innerHTML = '';
-            for (const [network, data] of Object.entries(balances.balances)) {
-                const item = document.createElement('div');
-                item.className = 'balance-item';
-                item.innerHTML = `
-                    <span class="network">${network.toUpperCase()}</span>
-                    <span class="amount">${formatCrypto(data.balance, data.symbol)}</span>
-                `;
-                balancesList.appendChild(item);
-            }
-
-            // Статус модулей
-            const statusDiv = document.getElementById('modules-status');
-            statusDiv.innerHTML = '';
-            const moduleNames = {
-                'faucet': 'Faucet Manager',
-                'activity': 'Testnet Activity',
-                'airdrop': 'Airdrop Monitor'
-            };
-            for (const [key, info] of Object.entries(status)) {
-                const lastRun = info.last_run ? new Date(info.last_run).toLocaleString('ru-RU') : 'never';
-                const dotClass = info.success ? 'status-ok' : 'status-err';
-                const item = document.createElement('div');
-                item.className = 'balance-item';
-                item.innerHTML = `
-                    <span>
-                        <span class="status-dot ${dotClass}"></span>
-                        ${moduleNames[key] || key}
-                    </span>
-                    <span class="amount" style="font-size: 0.8rem;">${lastRun}</span>
-                `;
-                statusDiv.appendChild(item);
-            }
-
-            // Транзакции
-            const txTable = document.getElementById('tx-table');
-            txTable.innerHTML = '';
-            transactions.transactions.slice().reverse().forEach(tx => {
-                const row = document.createElement('tr');
+            balancesData.balances.forEach((entry) => {
+                const row = document.createElement("div");
+                row.className = "stat-row";
                 row.innerHTML = `
-                    <td>${tx.network.toUpperCase()}</td>
-                    <td style="font-family: monospace; font-size: 0.8rem;">${tx.hash.substring(0, 10)}...</td>
-                    <td>${formatCrypto(tx.amount, tx.symbol)}</td>
-                    <td>${tx.type}</td>
-                    <td style="color: #888; font-size: 0.8rem;">${new Date(tx.timestamp).toLocaleString('ru-RU')}</td>
+                    <span>${entry.network} / ${entry.token_symbol}</span>
+                    <span class="mono">${formatToken(entry.balance, entry.token_symbol)} | ${formatUsd(entry.usd_value)}</span>
                 `;
-                txTable.appendChild(row);
+                container.appendChild(row);
             });
-
-            // График истории
-            renderHistoryChart(history.history);
         }
 
-        function renderHistoryChart(historyData) {
-            const ctx = document.getElementById('historyChart').getContext('2d');
-            
-            // Подготовка данных
-            const labels = historyData.map(entry => {
-                const date = new Date(entry.date);
-                return date.toLocaleDateString('ru-RU', { month: 'short', day: 'numeric' });
-            });
-            const data = historyData.map(entry => entry.total_usd);
+        function renderRate(rateData) {
+            const rateElement = document.getElementById("apt-rate");
+            const sourceElement = document.getElementById("apt-rate-source");
+            const messageElement = document.getElementById("apt-rate-message");
 
-            // Уничтожаем предыдущий график, если есть
-            if (window.historyChart) {
-                window.historyChart.destroy();
+            if (rateData.rate === null) {
+                rateElement.textContent = "null";
+            } else {
+                rateElement.textContent = `${Number(rateData.rate).toFixed(6)} USDT`;
             }
 
-            window.historyChart = new Chart(ctx, {
-                type: 'line',
+            sourceElement.textContent = `Источник: ${rateData.source || "-"}`;
+            messageElement.textContent = rateData.message || "";
+            messageElement.className = `muted ${rateData.status === "ok" ? "positive" : "negative"}`;
+        }
+
+        function renderStats(stats) {
+            const daily = Number(stats.daily_change_apt || 0);
+            const period = Number(stats.period_change_apt || 0);
+
+            const dailyEl = document.getElementById("daily-change");
+            const periodEl = document.getElementById("period-change");
+            dailyEl.textContent = formatApt(daily);
+            periodEl.textContent = formatApt(period);
+            dailyEl.className = daily >= 0 ? "positive" : "negative";
+            periodEl.className = period >= 0 ? "positive" : "negative";
+
+            document.getElementById("tx-count").textContent = String(stats.transactions_count || 0);
+            document.getElementById("activity-rate").textContent = `${Number(stats.activity.success_rate_percent || 0).toFixed(2)}%`;
+        }
+
+        function renderFaucet(faucetData) {
+            document.getElementById("faucet-total").textContent = String(faucetData.summary.total_claims || 0);
+            document.getElementById("faucet-success").textContent = String(faucetData.summary.successful_claims || 0);
+            document.getElementById("faucet-failed").textContent = String(faucetData.summary.failed_claims || 0);
+            document.getElementById("faucet-rate").textContent = `${Number(faucetData.summary.success_rate_percent || 0).toFixed(2)}%`;
+            document.getElementById("faucet-status").textContent = faucetData.message || "";
+        }
+
+        function renderModules(statusData) {
+            const modules = statusData.modules || {};
+            const container = document.getElementById("modules-status");
+            container.innerHTML = "";
+
+            Object.entries(modules).forEach(([name, details]) => {
+                const row = document.createElement("div");
+                row.className = "stat-row";
+                const statusClass = details.success ? "ok" : "bad";
+                const tsLabel = details.last_run ? new Date(details.last_run).toLocaleString("ru-RU") : "never";
+
+                row.innerHTML = `
+                    <span><span class="status-dot ${statusClass}"></span>${name}</span>
+                    <span class="muted">${tsLabel}</span>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function renderTransactions(transactionsData) {
+            const body = document.getElementById("transactions-body");
+            body.innerHTML = "";
+
+            if (!transactionsData.transactions.length) {
+                const row = document.createElement("tr");
+                row.innerHTML = '<td colspan="6" class="muted">Транзакции не найдены в DuckDB.</td>';
+                body.appendChild(row);
+                return;
+            }
+
+            transactionsData.transactions.slice(0, 20).forEach((tx) => {
+                const row = document.createElement("tr");
+                const ts = tx.timestamp ? new Date(tx.timestamp).toLocaleString("ru-RU") : "-";
+                row.innerHTML = `
+                    <td>${tx.network || "-"}</td>
+                    <td class="mono">${shortHash(tx.hash)}</td>
+                    <td>${tx.type || "-"}</td>
+                    <td>${formatToken(tx.amount, tx.token_symbol)}</td>
+                    <td>${tx.status || "-"}</td>
+                    <td class="muted">${ts}</td>
+                `;
+                body.appendChild(row);
+            });
+        }
+
+        function renderHistory(historyData, meta) {
+            document.getElementById("days-meta").textContent =
+                `Период: ${historyData.days} дней. ${meta.message || ""}`;
+
+            const labels = historyData.history.map((entry) => {
+                return new Date(entry.date).toLocaleDateString("ru-RU", { month: "short", day: "numeric" });
+            });
+            const aptSeries = historyData.history.map((entry) => Number(entry.total_apt || 0));
+
+            if (historyChart) {
+                historyChart.destroy();
+            }
+
+            const ctx = document.getElementById("history-chart").getContext("2d");
+            historyChart = new Chart(ctx, {
+                type: "line",
                 data: {
-                    labels: labels,
+                    labels,
                     datasets: [{
-                        label: 'Total Balance (USD)',
-                        data: data,
-                        borderColor: '#00ff88',
-                        backgroundColor: 'rgba(0, 255, 136, 0.1)',
+                        label: "APT Balance",
+                        data: aptSeries,
+                        borderColor: "#22c55e",
+                        backgroundColor: "rgba(34, 197, 94, 0.15)",
                         fill: true,
-                        tension: 0.4,
                         pointRadius: 0,
-                        pointHoverRadius: 5
+                        tension: 0.25
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
+                    plugins: { legend: { display: false } },
                     scales: {
-                        x: {
-                            grid: { color: '#333' },
-                            ticks: { color: '#888', maxTicksLimit: 12 }
-                        },
-                        y: {
-                            grid: { color: '#333' },
-                            ticks: { color: '#888' }
-                        }
+                        x: { ticks: { color: "#9ca3af" }, grid: { color: "#1f2937" } },
+                        y: { ticks: { color: "#9ca3af" }, grid: { color: "#1f2937" } }
                     }
                 }
             });
         }
 
-        // Принудительное обновление
-        async function forceUpdate() {
+        async function loadData() {
             try {
-                const response = await fetch(`${API_BASE}/update`, { method: 'POST' });
-                if (response.ok) {
-                    alert('Обновление запущено');
-                    setTimeout(loadData, 2000);
-                }
+                clearError();
+                const [balances, history, transactions, stats, status, faucet, aptRate] = await Promise.all([
+                    fetchJson(`${API_BASE}/balances`),
+                    fetchJson(`${API_BASE}/history?days=${currentDays}`),
+                    fetchJson(`${API_BASE}/transactions`),
+                    fetchJson(`${API_BASE}/stats?days=${currentDays}`),
+                    fetchJson(`${API_BASE}/status`),
+                    fetchJson(`${API_BASE}/faucet`),
+                    fetchJson(`${API_BASE}/apt-rate`)
+                ]);
+
+                renderBalances(balances);
+                renderHistory(history, history.days_meta || {});
+                renderTransactions(transactions);
+                renderStats(stats);
+                renderModules(status);
+                renderFaucet(faucet);
+                renderRate(aptRate);
             } catch (error) {
-                alert('Ошибка: ' + error);
+                showError(`Ошибка загрузки данных: ${error.message}`);
             }
         }
 
-        // Автообновление каждые 60 секунд
+        document.querySelectorAll(".chip").forEach((chip) => {
+            chip.addEventListener("click", () => setDays(Number(chip.dataset.days)));
+        });
+
         setInterval(loadData, 60000);
-        // Первая загрузка
         loadData();
     </script>
 </body>
